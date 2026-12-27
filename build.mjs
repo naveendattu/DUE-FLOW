@@ -13,11 +13,14 @@ const add = (name, buf) => {
       ".css": "text/css",
       ".woff2": "font/woff2",
       ".webp": "image/webp",
+      ".mp4": "video/mp4",
     }[extname(name)],
     Buffer.from(buf).toString("base64"),
   ];
 };
-for (const name of readdirSync("public"))
+for (const name of readdirSync("public").filter(
+  (n) => !["cloud.webp", "sky.webp"].includes(n),
+))
   add(name, readFileSync("public/" + name));
 const r = await build({
   entryPoints: ["app.jsx"],

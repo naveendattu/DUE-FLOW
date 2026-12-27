@@ -59,3 +59,33 @@ await act("pay", { id: 1001 });
 assert(d.invoices[0].paid && !d.invoices[0].next);
 assert.equal((await call("B")).name, undefined);
 console.log("Workspace isolation and invoice checks passed");
+const { default: site } = await import("./dist/server/index.js");
+const get = (file, headers = {}) =>
+  site.fetch(new Request("https://example.org/" + file, { headers }), {});
+for (const file of [
+  "invoice.webp",
+  "reminder.webp",
+  "tracking.webp",
+  "poster.webp",
+  "overview.mp4",
+]) {
+  const response = await get(file);
+  assert.equal(response.status, 200);
+  assert.deepEqual(
+    Buffer.from(await response.arrayBuffer()),
+    readFileSync("public/" + file),
+  );
+}
+for (let [range, status] of [
+  ["bytes=0-1", 206],
+  ["bytes=-32", 206],
+  ["bytes=9999999999-", 416],
+]) {
+  const part = await get("overview.mp4", { Range: range });
+  assert.equal(part.status, status);
+  assert.equal(
+    (await part.arrayBuffer()).byteLength,
+    status === 416 ? 0 : range.endsWith("1") ? 2 : 32,
+  );
+}
+console.log("Media and video seeking checks passed");

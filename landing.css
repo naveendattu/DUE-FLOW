@@ -83,21 +83,9 @@ html:has(.home) {
   isolation: isolate;
   overflow: hidden;
   display: flex;
-  height: clamp(555px, 46vw, 850px);
+  height: max(440px, 46vw);
   background: #eaf5ff;
 }
-.scene,
-.scene img,
-.scene svg {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-}
-.scene {
-  z-index: -1;
-}
-
 .intro {
   animation: rise 0.75s both;
   padding-bottom: 2%;
@@ -206,27 +194,6 @@ html:has(.home) {
 }
 article:hover img {
   transform: scale(1.065);
-}
-.art:after {
-  content: "";
-  position: absolute;
-  inset: -40%;
-  background: linear-gradient(
-    115deg,
-    transparent 42%,
-    #fff5 50%,
-    transparent 58%
-  );
-  transform: translateX(-75%);
-  pointer-events: none;
-}
-.seen .art:after {
-  animation: glint 1.4s calc(0.25s + var(--delay)) both;
-}
-@keyframes glint {
-  to {
-    transform: translateX(75%);
-  }
 }
 .home h3 {
   font-size: clamp(22px, 1.8vw, 32px);
@@ -414,11 +381,6 @@ time {
     gap: 24px;
     margin: 0;
   }
-  .scene {
-    width: 110%;
-    left: -7%;
-  }
-
   .example {
     padding: 12% 6%;
   }
@@ -467,7 +429,7 @@ time {
     font-size: 6vw;
   }
   .sky {
-    height: 475px;
+    height: 412px;
   }
   .intro .actions a {
     font-size: 14px;
@@ -500,17 +462,7 @@ time {
     text-align: center;
   }
   .home .intro {
-    padding: 52px 0 51vw;
-  }
-  .scene {
-    top: auto;
-    width: 138%;
-    height: 63vw;
-    left: auto;
-    mask-image: linear-gradient(transparent, black 23%);
-  }
-  .scene svg {
-    display: block;
+    padding: 44px 0 94vw;
   }
   .intro .actions {
     justify-content: center;
@@ -593,57 +545,14 @@ time {
     transition: none !important;
   }
 }
-.scene .skyline {
-  transform: scale(calc(1 + var(--arrival, 0) * 0.095));
-  transform-origin: 65% 60%;
-}
-.scene:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    #f5fbff94 0%,
-    #f5fbff80 33%,
-    transparent 62%
-  );
-}
-.scene img.mist {
-  width: 42%;
-  height: auto;
-  inset: auto;
-  pointer-events: none;
-}
-.scene img.far {
-  top: 20%;
-  right: -23%;
-  transform: translateX(calc(var(--drift) * -18%));
-  opacity: 0.82;
-}
-.scene img.near {
-  bottom: -26%;
-  left: -13%;
-  width: 55%;
-  transform: translateX(calc(var(--drift) * 11% + var(--arrival) * 50%));
-}
-.scene img.edge {
-  bottom: -28%;
-  right: -11%;
-  width: 53%;
-  transform: translateX(calc(var(--drift) * -9% - var(--arrival) * 56%));
-}
-.scene #glider {
-  filter: drop-shadow(0 9px 9px #12449433);
-}
-.flight-controls {
+.video-controls {
   position: absolute;
   bottom: 20px;
   right: 3%;
   display: flex;
   gap: 6px;
 }
-.flight-controls button {
+.video-controls button {
   width: 34px;
   height: 34px;
   padding: 0;
@@ -653,11 +562,11 @@ time {
   border-radius: 50%;
   color: #203465;
 }
-.flight-controls button:hover {
+.video-controls button:hover {
   background: white;
   transform: translateY(-2px);
 }
-.flight-controls .lucide {
+.video-controls .lucide {
   width: 16px;
   height: 16px;
 }
@@ -667,24 +576,57 @@ time {
 .intro .actions {
   animation: rise 0.75s 0.32s both;
 }
-@media (max-width: 700px) {
-  .scene:after {
-    display: none;
+.overview {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(110deg, #f6fbff, #99bcff);
+}
+.overview video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 74% center;
+}
+.video-controls {
+  z-index: 1;
+}
+.video-controls button {
+  width: 38px;
+  height: 38px;
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  .overview video {
+    object-fit: fill;
   }
-  .scene {
-    width: 146%;
-    height: 66vw;
+  .home h1 {
+    font-size: 5.45vw;
   }
-  .home .intro {
-    padding-bottom: 55vw;
-  }
-  .flight-controls {
-    bottom: 9px;
-    right: 12px;
+  .intro .actions a {
+    padding: 0 13px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .flight-controls {
-    display: none;
+@media (max-width: 700px) {
+  .sky {
+    background: linear-gradient(#f7fbff, #d5e7ff);
+  }
+  .overview {
+    top: auto;
+    height: 92vw;
+    width: 200%;
+    left: auto;
+    right: 0;
+    mask-image: linear-gradient(transparent, black 10%);
+  }
+  .video-controls {
+    bottom: 10px;
+    right: 10px;
+    flex-direction: column;
+  }
+  .video-controls button {
+    height: 34px;
+    width: 34px;
   }
 }

@@ -88,16 +88,42 @@ export default {
     if (path === "/api") return api(request, env);
     const asset = Object.hasOwn(ASSETS, path) ? ASSETS[path] : null;
     if (!asset) return new Response("Not found", { status: 404 });
+    const bytes = Uint8Array.fromBase64
+      ? Uint8Array.fromBase64(asset[1])
+      : Uint8Array.from(atob(asset[1]), (ch) => ch.charCodeAt(0));
+    const headers = {
+      "Content-Type": asset[0],
+      "Cache-Control": "public, max-age=0, must-revalidate",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+    };
+    let start = 0,
+      end = bytes.length - 1,
+      status = 200;
+    if (asset[0] === "video/mp4") {
+      headers["Accept-Ranges"] = "bytes";
+      const match = /^bytes=(\d*)-(\d*)$/.exec(
+        request.headers.get("Range") || "",
+      );
+      if (match && (match[1] || match[2])) {
+        start = match[1]
+          ? Number(match[1])
+          : Math.max(0, bytes.length - Number(match[2]));
+        if (match[1] && match[2]) end = Math.min(end, Number(match[2]));
+        if (start > end)
+          return new Response(null, {
+            status: 416,
+            headers: { "Content-Range": "bytes */" + bytes.length },
+          });
+        status = 206;
+        headers["Content-Range"] =
+          "bytes " + start + "-" + end + "/" + bytes.length;
+      }
+    }
+    headers["Content-Length"] = String(end - start + 1);
     return new Response(
-      Uint8Array.from(atob(asset[1]), (x) => x.charCodeAt(0)),
-      {
-        headers: {
-          "Content-Type": asset[0],
-          "Cache-Control": "public, max-age=0, must-revalidate",
-          "Referrer-Policy": "no-referrer",
-          "X-Content-Type-Options": "nosniff",
-        },
-      },
+      request.method === "HEAD" ? null : bytes.subarray(start, end + 1),
+      { status, headers },
     );
   },
 };

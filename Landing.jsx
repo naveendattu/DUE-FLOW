@@ -1,4 +1,4 @@
-import Flight from "./Flight";
+import Overview from "./Overview";
 import React, { useState, useEffect } from "react";
 import {
   ArrowRight,
@@ -204,7 +204,7 @@ export default function Landing({ brand }) {
         </div>
       </div>
       <section className="sky">
-        <Flight />
+        <Overview />
         <div className="wrap intro">
           <h1>
             Get paid without
@@ -250,9 +250,9 @@ export default function Landing({ brand }) {
                   src={["/invoice.webp", "/reminder.webp", "/tracking.webp"][i]}
                   alt={
                     [
-                      "An invoice in a blue envelope",
-                      "A ringing golden bell",
-                      "Emerald chart towers rising above the clouds",
+                      "A shop owner preparing an invoice on her laptop",
+                      "A café owner reviewing a message on his phone",
+                      "Two colleagues checking payments on a laptop",
                     ][i]
                   }
                 />
