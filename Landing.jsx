@@ -250,9 +250,9 @@ export default function Landing({ brand }) {
                   src={["/invoice.webp", "/reminder.webp", "/tracking.webp"][i]}
                   alt={
                     [
-                      "A shop owner preparing an invoice on her laptop",
-                      "A café owner reviewing a message on his phone",
-                      "Two colleagues checking payments on a laptop",
+                      "Dueflow invoice for Orbit Studio showing the amount and due date",
+                      "Phone showing reminders before, on and after the due date",
+                      "Tablet showing paid, unpaid and overdue invoice totals",
                     ][i]
                   }
                 />

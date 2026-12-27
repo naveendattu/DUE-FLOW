@@ -68,6 +68,7 @@ for (const file of [
   "tracking.webp",
   "poster.webp",
   "overview.mp4",
+  "overview.webm",
 ]) {
   const response = await get(file);
   assert.equal(response.status, 200);
@@ -89,3 +90,13 @@ for (let [range, status] of [
   );
 }
 console.log("Media and video seeking checks passed");
+
+for (const ext of ["webm", "mp4"]) {
+  const url = "overview." + ext;
+  const part = await get(url, { Range: "bytes=27-1029" });
+  assert.equal(part.headers.get("content-type"), "video/" + ext);
+  assert.deepEqual(
+    Buffer.from(await part.arrayBuffer()),
+    readFileSync("public/" + url).subarray(27, 1030),
+  );
+}

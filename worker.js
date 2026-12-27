@@ -88,9 +88,10 @@ export default {
     if (path === "/api") return api(request, env);
     const asset = Object.hasOwn(ASSETS, path) ? ASSETS[path] : null;
     if (!asset) return new Response("Not found", { status: 404 });
-    const bytes = Uint8Array.fromBase64
-      ? Uint8Array.fromBase64(asset[1])
-      : Uint8Array.from(atob(asset[1]), (ch) => ch.charCodeAt(0));
+    const encoded = asset[1];
+    const length =
+      (encoded.length / 4) * 3 -
+      (encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0);
     const headers = {
       "Content-Type": asset[0],
       "Cache-Control": "public, max-age=0, must-revalidate",
@@ -98,9 +99,9 @@ export default {
       "X-Content-Type-Options": "nosniff",
     };
     let start = 0,
-      end = bytes.length - 1,
+      end = length - 1,
       status = 200;
-    if (asset[0] === "video/mp4") {
+    if (asset[0].startsWith("video/")) {
       headers["Accept-Ranges"] = "bytes";
       const match = /^bytes=(\d*)-(\d*)$/.exec(
         request.headers.get("Range") || "",
@@ -108,22 +109,34 @@ export default {
       if (match && (match[1] || match[2])) {
         start = match[1]
           ? Number(match[1])
-          : Math.max(0, bytes.length - Number(match[2]));
+          : Math.max(0, length - Number(match[2]));
         if (match[1] && match[2]) end = Math.min(end, Number(match[2]));
         if (start > end)
           return new Response(null, {
             status: 416,
-            headers: { "Content-Range": "bytes */" + bytes.length },
+            headers: { "Content-Range": "bytes */" + length },
           });
         status = 206;
-        headers["Content-Range"] =
-          "bytes " + start + "-" + end + "/" + bytes.length;
+        headers["Content-Range"] = "bytes " + start + "-" + end + "/" + length;
       }
     }
     headers["Content-Length"] = String(end - start + 1);
-    return new Response(
-      request.method === "HEAD" ? null : bytes.subarray(start, end + 1),
-      { status, headers },
-    );
+    if (request.method === "HEAD")
+      return new Response(null, { status, headers });
+    // Decode only the complete base64 groups intersecting a requested byte range.
+    const firstGroup = Math.floor(start / 3);
+    const chunk = encoded.slice(4 * firstGroup, 4 * Math.ceil((end + 1) / 3));
+    let bytes;
+    if (Uint8Array.fromBase64) bytes = Uint8Array.fromBase64(chunk);
+    else {
+      const binary = atob(chunk);
+      bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    }
+    const offset = start - firstGroup * 3;
+    return new Response(bytes.subarray(offset, offset + end - start + 1), {
+      status,
+      headers,
+    });
   },
 };

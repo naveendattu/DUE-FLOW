@@ -14,6 +14,7 @@ const add = (name, buf) => {
       ".woff2": "font/woff2",
       ".webp": "image/webp",
       ".mp4": "video/mp4",
+      ".webm": "video/webm",
     }[extname(name)],
     Buffer.from(buf).toString("base64"),
   ];
