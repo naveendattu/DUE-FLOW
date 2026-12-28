@@ -619,7 +619,7 @@ time {
 }
 .review-track {
   display: flex;
-  animation: slide-reviews 18s cubic-bezier(0.65, 0, 0.22, 1) infinite;
+  animation: slide-reviews 18s cubic-bezier(0.65, 0, 0.22, 1) infinite reverse;
 }
 .review-track figure {
   background: white;
