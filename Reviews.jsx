@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Pause,
   Play,
@@ -52,8 +52,20 @@ const examples = [
 
 export default function Reviews() {
   const [paused, setPaused] = useState(false);
+  const [first, setFirst] = useState(0);
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => {
+      setFirst((index) => (index + examples.length - 1) % examples.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+  // Prepend the previous review and slide the existing cards one place right.
+  const ordered = examples.map(
+    (_, i) => examples[(first + i) % examples.length],
+  );
   return (
-    <section className="reviews" aria-labelledby="review-title">
+    <section id="reviews" className="reviews" aria-labelledby="review-title">
       <div className="wrap">
         <div className="review-heading">
           <div>
@@ -74,15 +86,9 @@ export default function Reviews() {
           aria-label="Illustrative examples, not customer testimonials"
           role="group"
         >
-          <div
-            className="review-track"
-            style={{ animationPlayState: paused ? "paused" : undefined }}
-          >
-            {[...examples, ...examples].map(([Icon, role, stars, quote], i) => (
-              <figure
-                key={i}
-                aria-hidden={i >= examples.length ? true : undefined}
-              >
+          <div className="review-track" key={first}>
+            {ordered.map(([Icon, role, stars, quote]) => (
+              <figure key={role}>
                 <div
                   className="review-stars"
                   role="img"

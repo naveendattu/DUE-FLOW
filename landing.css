@@ -619,7 +619,7 @@ time {
 }
 .review-track {
   display: flex;
-  animation: slide-reviews 18s cubic-bezier(0.65, 0, 0.22, 1) infinite reverse;
+  animation: review-arrival 680ms cubic-bezier(0.25, 0.75, 0.24, 1) both;
 }
 .review-track figure {
   background: white;
@@ -667,33 +667,12 @@ time {
   background: #f0ebff;
   color: #7450d8;
 }
-@keyframes slide-reviews {
-  0%,
-  12% {
-    transform: translateX(0);
+@keyframes review-arrival {
+  from {
+    transform: translate3d(calc(0% - var(--card)), 0, 0);
   }
-  16.66667%,
-  28.66667% {
-    transform: translateX(calc(-1 * var(--card)));
-  }
-  33.33333%,
-  45.33333% {
-    transform: translateX(calc(-2 * var(--card)));
-  }
-  50%,
-  62% {
-    transform: translateX(calc(-3 * var(--card)));
-  }
-  66.66667%,
-  78.66667% {
-    transform: translateX(calc(-4 * var(--card)));
-  }
-  83.33333%,
-  95.33333% {
-    transform: translateX(calc(-5 * var(--card)));
-  }
-  100% {
-    transform: translateX(calc(-6 * var(--card)));
+  to {
+    transform: translate3d(0, 0, 0);
   }
 }
 @media (max-width: 960px) {
@@ -708,18 +687,5 @@ time {
   }
   .home .reviews h2 {
     font-size: clamp(24px, 7vw, 34px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .review-heading button,
-  .review-track figure[aria-hidden="true"] {
-    display: none;
-  }
-  .review-window {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-  }
-  .review-track figure {
-    scroll-snap-align: center;
   }
 }
