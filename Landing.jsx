@@ -1,3 +1,4 @@
+import Reviews from "./Reviews";
 import Overview from "./Overview";
 import React, { useState, useEffect } from "react";
 import {
@@ -276,6 +277,7 @@ export default function Landing({ brand }) {
           </details>
         ))}
       </section>
+      <Reviews />
       <div className="wrap bottom">
         <a href="#top">{brand}</a>
         {start}

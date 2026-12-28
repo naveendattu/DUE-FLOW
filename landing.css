@@ -589,3 +589,137 @@ time {
     mask-image: linear-gradient(transparent, black 10%);
   }
 }
+.reviews {
+  background: linear-gradient(135deg, #f5f9ff, #edf3ff);
+  padding: clamp(48px, 5vw, 78px) 0;
+  --card: 33.333333333%;
+  --gap: 22px;
+}
+.review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.review-heading button {
+  height: 44px;
+  width: 44px;
+  padding: 0;
+  flex: none;
+  border-radius: 50%;
+  color: var(--blue);
+  background: white;
+  border: 1px solid #d7e4ff;
+}
+.review-window {
+  overflow: hidden;
+  margin: 0 calc(var(--gap) / -2);
+  border-radius: 16px;
+}
+.review-track {
+  display: flex;
+  animation: slide-reviews 18s cubic-bezier(0.65, 0, 0.22, 1) infinite;
+}
+.review-track figure {
+  background: white;
+  flex: 0 0 calc(var(--card) - var(--gap));
+  margin: 0 calc(var(--gap) / 2);
+  border: 1px solid #dee7f7;
+  border-radius: 20px;
+  padding: clamp(20px, 2vw, 32px);
+  display: flex;
+  flex-direction: column;
+}
+.review-stars,
+.reviews figcaption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.reviews blockquote {
+  font-size: clamp(16px, 1.22vw, 20px);
+  line-height: 1.55;
+  margin: 18px 0 24px;
+  letter-spacing: -0.012em;
+}
+.reviews figcaption {
+  margin-top: auto;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #384969;
+}
+.reviews figcaption span {
+  background: #eaf1ff;
+  color: #275deb;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+}
+.reviews figure:nth-child(3n + 2) span {
+  background: #e1f8ee;
+  color: #098662;
+}
+.reviews figure:nth-child(3n) span {
+  background: #f0ebff;
+  color: #7450d8;
+}
+@keyframes slide-reviews {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+  16.66667%,
+  28.66667% {
+    transform: translateX(calc(-1 * var(--card)));
+  }
+  33.33333%,
+  45.33333% {
+    transform: translateX(calc(-2 * var(--card)));
+  }
+  50%,
+  62% {
+    transform: translateX(calc(-3 * var(--card)));
+  }
+  66.66667%,
+  78.66667% {
+    transform: translateX(calc(-4 * var(--card)));
+  }
+  83.33333%,
+  95.33333% {
+    transform: translateX(calc(-5 * var(--card)));
+  }
+  100% {
+    transform: translateX(calc(-6 * var(--card)));
+  }
+}
+@media (max-width: 960px) {
+  .reviews {
+    --card: 50%;
+    --gap: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .reviews {
+    --card: 100%;
+  }
+  .home .reviews h2 {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-heading button,
+  .review-track figure[aria-hidden="true"] {
+    display: none;
+  }
+  .review-window {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .review-track figure {
+    scroll-snap-align: center;
+  }
+}
