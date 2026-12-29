@@ -1,3 +1,4 @@
+import Access, { signOut, unlockHeaders } from "./Access";
 import { demo } from "./domain.js";
 import React, { useEffect, useState as use } from "react";
 import { createRoot } from "react-dom/client";
@@ -171,7 +172,6 @@ function App() {
     [nav, toggle] = use(false),
     [id, select] = use(),
     [cid, choose] = use(""),
-    [register, signup] = use(view === "signup"),
     [offsets, timing] = use([]);
   function open(s) {
     err("");
@@ -197,7 +197,7 @@ function App() {
           : await (
               await fetch("/api", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: unlockHeaders(),
                 body: JSON.stringify(payload),
               })
             ).json();
@@ -234,12 +234,6 @@ function App() {
     const fd = new FormData(e.target);
     fn(Object.fromEntries(fd), fd);
   };
-  const business = (
-    <label>
-      Business name
-      <input name="name" required defaultValue={d?.demo ? "" : d?.name} />
-    </label>
-  );
   const warn = error && <p className="error">{error}</p>;
   const submit = (s) => (
     <button className="primary" disabled={loading}>
@@ -247,42 +241,7 @@ function App() {
     </button>
   );
   if (!d) return <center>{error || "Loading…"}</center>;
-  if (!d.name)
-    return (
-      <main className="login panel">
-        <a href="/" style={{ color: "inherit", textDecoration: "none" }}>
-          {brand}
-        </a>
-        {d.authenticated ? (
-          <>
-            <h2>Create your free workspace</h2>
-            <form onSubmit={form((b) => api("register", b))}>
-              {business}
-              <small>
-                Records are saved to your signed-in account. Only add customer
-                information you have permission to use.
-              </small>
-              {warn}
-              {submit("Create workspace")}
-            </form>
-          </>
-        ) : (
-          <>
-            <h2>Sign in to Dueflow</h2>
-            <a
-              href="/signin-with-chatgpt?return_to=%2F%3Fview%3Dapp"
-              target="_top"
-              className="link"
-            >
-              Continue with ChatGPT
-            </a>
-          </>
-        )}
-        <a className="link" href="/?view=demo">
-          Explore demo
-        </a>
-      </main>
-    );
+  if (!d.name) return <Access brand={brand} user={d} view={view} />;
   const customer = (i) => d.customers.find((c) => c.id == i.customer);
   const all = d.invoices,
     inv = all.find((i) => i.id === id),
@@ -795,17 +754,19 @@ function App() {
                     ? "Demo workspace. Create a separate account for your business."
                     : "Business workspace"}
                 </p>
-                <a
-                  className="link"
-                  target="_top"
-                  href={
-                    d.demo
-                      ? "/signin-with-chatgpt?return_to=%2F%3Fview%3Dapp"
-                      : "/signout-with-chatgpt?return_to=/"
-                  }
-                >
-                  {d.demo ? "Continue with ChatGPT" : "Sign out"}
-                </a>
+                {d.demo ? (
+                  <a
+                    className="link"
+                    target="_top"
+                    href="/signin-with-chatgpt?return_to=%2F%3Fview%3Dsignup"
+                  >
+                    Create account
+                  </a>
+                ) : (
+                  <button className="link" onClick={signOut}>
+                    Sign out
+                  </button>
+                )}
               </>
             ) : m.includes("customer") ? (
               <form

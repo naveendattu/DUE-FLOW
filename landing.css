@@ -679,3 +679,8 @@ time {
     font-size: clamp(24px, 7vw, 34px);
   }
 }
+@media (min-width:366px) and (max-width:420px){
+  .mast .actions{gap:9px}
+  .mast .cta{padding-inline:9px}
+  .mast .brand{font-size:21px}
+}

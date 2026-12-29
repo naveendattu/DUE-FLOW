@@ -4,8 +4,21 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 const db = new DatabaseSync(":memory:");
 db.exec(readFileSync("drizzle/0000_workspaces.sql", "utf8"));
+db.exec(readFileSync("drizzle/0001_profiles.sql", "utf8"));
+let token = "";
 const env = {
   DB: {
+    batch: async (queries) => {
+      db.exec("BEGIN");
+      try {
+        const results = queries.map((q) => q.run());
+        db.exec("COMMIT");
+        return results;
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+    },
     prepare: (q) => ({
       bind: (...v) => ({
         first: () => db.prepare(q).get(...v),
@@ -21,6 +34,7 @@ const call = async (id, body = { action: "session" }) =>
         method: "POST",
         headers: {
           "content-type": "application/json",
+          "X-Dueflow-Unlock": token,
           ...(id ? { "oai-authenticated-user-id": id } : {}),
         },
         body: JSON.stringify(body),
@@ -29,7 +43,89 @@ const call = async (id, body = { action: "session" }) =>
     )
   ).json();
 assert.deepEqual(await call("", { action: "register", name: "test" }), {});
-let d = await call("A", { action: "register", name: "Shop" });
+assert((await call("A", { action: "register", name: "Bypass" })).error);
+const base = {
+  fullName: "A User",
+  name: "Shop",
+  phone: "+1 2025550112",
+  email: "owner@example.org",
+  action: "register",
+};
+const password = "Valid_1234";
+const challenge = async () => {
+  const c = await call("A", { action: "challenge" });
+  assert(c.image.startsWith("data:image/svg+xml;base64,"));
+  const answer = db
+    .prepare("SELECT answer FROM registration_checks WHERE owner='A'")
+    .get().answer;
+  assert.equal(answer.length, 6);
+  return { ...base, password, confirm: password, nonce: c.nonce, answer };
+};
+let first = await challenge(),
+  second = await challenge();
+assert.notEqual(first.nonce, second.nonce);
+for (const weak of [
+  "A1!short",
+  "lowercase1!",
+  "Uppercase!!",
+  "NoSpecial123",
+  "NoSymbol 123",
+]) {
+  assert.match(
+    (await call("A", { ...second, password: weak, confirm: weak })).error,
+    /requirements/,
+  );
+}
+for (const invalid of [
+  { fullName: " " },
+  { name: "" },
+  { phone: "000" },
+  { email: "test" },
+  { confirm: password + "x" },
+  { answer: "" },
+])
+  assert((await call("A", { ...second, ...invalid })).error);
+assert.match((await call("A", first)).error, /CAPTCHA/);
+assert.match(
+  (await call("A", { ...second, answer: "wrong" })).error,
+  /CAPTCHA/,
+);
+assert.match((await call("A", second)).error, /CAPTCHA/);
+const expired = await challenge();
+db.exec("UPDATE registration_checks SET expires=0");
+assert.match((await call("A", expired)).error, /CAPTCHA/);
+const math = await call("A", { action: "challenge", accessible: true });
+assert(math.question);
+const result = await call("A", {
+  ...base,
+  password,
+  confirm: password,
+  nonce: math.nonce,
+  answer: String(
+    math.question
+      .match(/\d+/g)
+      .map(Number)
+      .reduce((a, b) => a + b),
+  ),
+});
+assert(result.unlock, JSON.stringify(result));
+assert((await call("A")).locked);
+assert((await call("A", { action: "pay", id: 1 })).locked);
+token = result.unlock;
+assert.equal((await call("A")).name, "Shop");
+assert((await call("B")).newUser);
+assert(!JSON.stringify(await call("A")).includes(password));
+await call("A", { action: "lock" });
+assert((await call("A")).locked);
+const login = { action: "login", email: base.email, password };
+assert((await call("A", { ...login, password: "wrong" })).error);
+assert((await call("A", { ...login, email: "bad@example.org" })).error);
+token = (await call("A", login)).unlock;
+assert(token);
+let d = await call("A");
+console.log(
+  "CAPTCHA rotation, expiration, replay, password checks and login passed",
+);
 assert.equal(d.name, "Shop");
 assert.equal((await call("B")).name, undefined);
 const act = async (action, fields = {}) => {
@@ -58,6 +154,22 @@ assert.equal(d.invoices[0].log.length, 4);
 await act("pay", { id: 1001 });
 assert(d.invoices[0].paid && !d.invoices[0].next);
 assert.equal((await call("B")).name, undefined);
+db.prepare("INSERT INTO workspaces VALUES(?,?,?)").run(
+  "legacy",
+  1,
+  JSON.stringify({
+    name: "Previous",
+    customers: [],
+    invoices: [],
+    offsets: [],
+  }),
+);
+assert.equal((await call("legacy")).name, "Previous");
+db.exec("UPDATE workspace_unlocks SET expires=0");
+assert((await call("A")).locked);
+for (let i = 0; i < 5; i++)
+  assert((await call("A", { ...login, password: "bad" })).error);
+assert.match((await call("A", login)).error, /15 minutes/);
 console.log("Workspace isolation and invoice checks passed");
 const { default: site } = await import("./dist/server/index.js");
 const get = (file, headers = {}) =>
@@ -100,3 +212,48 @@ for (const ext of ["webm", "mp4"]) {
     readFileSync("public/" + url).subarray(27, 1030),
   );
 }
+import { build } from "esbuild";
+import { createRequire } from "node:module";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+const { outputFiles } = await build({
+  entryPoints: ["Access.jsx"],
+  bundle: true,
+  write: false,
+  format: "cjs",
+  platform: "node",
+  packages: "external",
+  loader: { ".css": "empty" },
+});
+const ui = { exports: {} };
+new Function("require", "module", outputFiles[0].text)(
+  createRequire(import.meta.url),
+  ui,
+);
+const render = (user, view) =>
+  renderToStaticMarkup(
+    React.createElement(ui.exports.default, { brand: "Dueflow", user, view }),
+  );
+const signIn = render({}, "login");
+assert(
+  signIn.includes("Create account") && signIn.includes("Continue with ChatGPT"),
+);
+const signup = render({ authenticated: true, newUser: true }, "signup");
+for (const field of [
+  "fullName",
+  "name",
+  "email",
+  "phone",
+  "password",
+  "confirm",
+  "answer",
+])
+  assert(signup.includes('name="' + field + '"'));
+assert(signup.includes("One uppercase letter") && signup.includes("CAPTCHA"));
+const locked = render({ authenticated: true, locked: true }, "login");
+assert(
+  locked.includes('name="email"') &&
+    locked.includes('name="password"') &&
+    !locked.includes('name="confirm"'),
+);
+console.log("Sign-in and registration form rendering passed");

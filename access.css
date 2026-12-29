@@ -1,0 +1,184 @@
+.access-page {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 28px 16px;
+  background:
+    radial-gradient(ellipse at 15% 0, #deedff, transparent 60%), #f5f8fd;
+}
+.access {
+  width: min(100%, 440px);
+  margin: 0;
+  padding: 34px;
+  box-shadow: 0 16px 50px #173f850d;
+  min-width: 0;
+}
+.access-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+.access.creating {
+  width: min(100%, 630px);
+}
+.access a {
+  color: #2153d8;
+  text-decoration: none;
+  font-weight: 600;
+}
+.access a:hover {
+  text-decoration: underline;
+}
+.access .access-brand {
+  color: inherit;
+  display: block;
+  width: fit-content;
+}
+.access .brand {
+  margin: 0 0 24px;
+}
+.access h1 {
+  font-size: 26px;
+}
+.access p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 10px 0 20px;
+}
+.access .access-cta {
+  display: flex;
+  border-radius: 10px;
+  color: white;
+  justify-content: center;
+  align-items: center;
+  min-height: 46px;
+}
+.access .fields {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+}
+.access label,
+.access input {
+  min-width: 0;
+  font-size: 14px;
+}
+.access input,
+.access button:not(.link) {
+  min-height: 45px;
+}
+.access input {
+  font-size: 16px;
+}
+.secret {
+  position: relative;
+}
+.secret input {
+  padding-right: 48px;
+}
+.secret button {
+  position: absolute;
+  right: 1px;
+  top: 0;
+  background: none;
+  border: 0;
+  color: #536781;
+}
+.password-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  font-size: 13px;
+  color: #566681;
+}
+.password-list span,
+.verify-title,
+.challenge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.password-list i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid #b7c4d7;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.password-list .met {
+  color: #037750;
+}
+.met i {
+  background: #087f5b;
+  color: white;
+  border: 0;
+}
+.met .lucide {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.verify {
+  padding: 15px;
+  border: 1px solid #e1e8f3;
+  background: #f7faff;
+  border-radius: 12px;
+}
+.verify-title {
+  font-weight: 620;
+}
+.challenge {
+  gap: 10px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.challenge input {
+  flex: 1 1 130px;
+}
+.captcha-frame {
+  width: min(204px, calc(100% - 60px));
+  min-height: 54px;
+  display: grid;
+  align-items: center;
+}
+.captcha-frame img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.access .access-foot,
+.access-demo,
+.switch-user {
+  text-align: center;
+  font-size: 14px;
+  display: block;
+  margin: 19px auto 0;
+}
+.access-demo,
+.access .switch-user {
+  font-weight: 500;
+  font-size: 13px;
+}
+.access form {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .access {
+    padding: 22px 17px;
+  }
+  .access-page {
+    padding: 14px 10px;
+  }
+  .password-list {
+    font-size: 12px;
+  }
+  .access .fields {
+    grid-template-columns: 1fr;
+  }
+  .verify {
+    padding: 11px;
+  }
+  .access .brand {
+    margin-bottom: 16px;
+  }
+}

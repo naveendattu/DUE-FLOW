@@ -1,3 +1,4 @@
+import { unlockHeaders } from "./Access";
 import Reviews from "./Reviews";
 import Overview from "./Overview";
 import React, { useState, useEffect } from "react";
@@ -31,7 +32,7 @@ const services = [
 const questions = [
   [
     "Is Dueflow free?",
-    "Yes. Try the demo without signing in or continue with ChatGPT to save your own workspace. No payment card is required.",
+    "Yes. Try the demo without signing in. To create an account, verify your identity with ChatGPT and set a Dueflow password. No payment card is required.",
   ],
   [
     "Can I try Dueflow without an account?",
@@ -133,11 +134,11 @@ export default function Landing({ brand }) {
     document.title = "Dueflow • Payment follow-ups for small businesses";
     fetch("/api", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: unlockHeaders(),
       body: JSON.stringify({ action: "session" }),
     })
       .then((r) => r.json())
-      .then((d) => setAccount(!!d.name || !!d.authenticated))
+      .then((d) => setAccount(!!d.name))
       .catch(() => {});
     const observer = new IntersectionObserver(
       (entries) =>
@@ -159,10 +160,10 @@ export default function Landing({ brand }) {
       href={
         account
           ? "?view=app"
-          : "/signin-with-chatgpt?return_to=%2F%3Fview%3Dapp"
+          : "/signin-with-chatgpt?return_to=%2F%3Fview%3Dsignup"
       }
     >
-      {account ? "Dashboard" : "Start free"}
+      {account ? "Dashboard" : "Create account"}
     </a>
   );
   return (
@@ -187,10 +188,7 @@ export default function Landing({ brand }) {
         </div>
         <div className="actions">
           {!account && (
-            <a
-              target="_top"
-              href="/signin-with-chatgpt?return_to=%2F%3Fview%3Dapp"
-            >
+            <a target="_top" href="/?view=login">
               Sign in
             </a>
           )}

@@ -1,4 +1,5 @@
-import { initial, state, update } from "./domain.js";
+import { accountGate } from "./account.js";
+import { state, update } from "./domain.js";
 const json = (data, status = 200) =>
   Response.json(data, {
     status,
@@ -24,24 +25,8 @@ export async function api(request, env) {
       .prepare("SELECT revision,data FROM workspaces WHERE owner=?")
       .bind(owner)
       .first();
-    if (!row) {
-      if (body.action !== "register") return json({ authenticated: true });
-      if (
-        typeof body.name !== "string" ||
-        !body.name.trim() ||
-        body.name.length > 120
-      )
-        return json(
-          { error: "Enter your business name (up to 120 characters)." },
-          400,
-        );
-      const d = initial(body.name.trim());
-      await db
-        .prepare("INSERT INTO workspaces(owner,revision,data) VALUES(?,1,?)")
-        .bind(owner, JSON.stringify(d))
-        .run();
-      return json({ ...state(d), revision: 1 });
-    }
+    const gate = await accountGate(db, owner, body, request, !!row);
+    if (gate) return json(gate, gate.error ? 400 : 200);
     const d = JSON.parse(row.data);
     if (
       !["session", "register"].includes(body.action) &&
