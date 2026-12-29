@@ -602,16 +602,6 @@ time {
   gap: 12px;
   margin-bottom: 32px;
 }
-.review-heading button {
-  height: 44px;
-  width: 44px;
-  padding: 0;
-  flex: none;
-  border-radius: 50%;
-  color: var(--blue);
-  background: white;
-  border: 1px solid #d7e4ff;
-}
 .review-window {
   overflow: hidden;
   margin: 0 calc(var(--gap) / -2);

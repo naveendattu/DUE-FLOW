@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  Pause,
-  Play,
   Star,
   Camera,
   Store,
@@ -51,15 +49,13 @@ const examples = [
 ];
 
 export default function Reviews() {
-  const [paused, setPaused] = useState(false);
   const [first, setFirst] = useState(0);
   useEffect(() => {
-    if (paused) return;
     const timer = window.setInterval(() => {
       setFirst((index) => (index + examples.length - 1) % examples.length);
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, []);
   // Prepend the previous review and slide the existing cards one place right.
   const ordered = examples.map(
     (_, i) => examples[(first + i) % examples.length],
@@ -72,13 +68,6 @@ export default function Reviews() {
             <div className="kicker">Sample reviews</div>
             <h2 id="review-title">Reviews &amp; ratings</h2>
           </div>
-          <button
-            type="button"
-            aria-label={paused ? "Resume reviews" : "Pause reviews"}
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? <Play /> : <Pause />}
-          </button>
         </div>
         <div
           className="review-window"
